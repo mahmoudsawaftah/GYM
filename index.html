@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="تطبيق عربي لتتبع تمارين الجيم">
+    <meta name="theme-color" content="#1a1a1a">
+    <title>💪 جيم تراكر</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #ff6b35;
+            --bg: #1a1a1a;
+            --bg-2: #252525;
+            --text: #fff;
+            --gray: #888;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .app {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2a2a2a, #1a1a1a);
+            border-bottom: 3px solid var(--primary);
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: var(--primary);
+        }
+
+        .time {
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .card {
+            background: var(--bg-2);
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 22px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .info-box {
+            background: var(--bg);
+            padding: 16px;
+            border-radius: 10px;
+            border: 1px solid #333;
+            text-align: center;
+        }
+
+        .info-label {
+            font-size: 13px;
+            color: var(--gray);
+            margin-bottom: 8px;
+        }
+
+        .info-value {
+            font-size: 26px;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .day-select {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 18px 0;
+        }
+
+        .day-btn {
+            padding: 16px;
+            border: 2px solid #333;
+            background: var(--bg-2);
+            color: var(--text);
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 16px;
+        }
+
+        .day-btn:active {
+            transform: scale(0.95);
+        }
+
+        .day-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #000;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 12px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #000;
+        }
+
+        .btn-primary:active {
+            opacity: 0.8;
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: var(--bg-2);
+            color: var(--text);
+            border: 2px solid #333;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: #fff;
+        }
+
+        .exercise-card {
+            background: var(--bg-2);
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .exercise-number {
+            font-size: 14px;
+            color: var(--gray);
+            margin-bottom: 12px;
+        }
+
+        .exercise-name {
+            font-size: 32px;
+            color: var(--primary);
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .video-box {
+            background: #000;
+            aspect-ratio: 9/16;
+            max-height: 560px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .video-box iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .progress-bar {
+            background: #333;
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), #2ecc71);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .progress-text {
+            text-align: center;
+            font-size: 15px;
+            color: var(--gray);
+        }
+
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .stat-card {
+            background: var(--bg-2);
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            color: var(--primary);
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        .day-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 16px;
+            border-bottom: 1px solid #333;
+            align-items: center;
+            font-size: 16px;
+        }
+
+        .day-count {
+            background: var(--primary);
+            color: #000;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .history-item {
+            background: var(--bg-2);
+            border-left: 4px solid var(--primary);
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 16px;
+        }
+
+        .completion {
+            text-align: center;
+            padding: 50px 24px;
+        }
+
+        .completion-emoji {
+            font-size: 80px;
+            margin-bottom: 24px;
+        }
+
+        .completion-title {
+            font-size: 32px;
+            color: #2ecc71;
+            font-weight: bold;
+            margin-bottom: 18px;
+        }
+
+        .nav {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            padding: 18px 24px;
+            background: var(--bg-2);
+            border-top: 2px solid #333;
+        }
+
+        .nav-btn {
+            padding: 14px;
+            border: 2px solid #333;
+            background: transparent;
+            color: var(--gray);
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        .nav-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #000;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: var(--bg-2);
+            border: 2px solid var(--primary);
+            border-radius: 14px;
+            padding: 36px 24px;
+            text-align: center;
+            max-width: 88%;
+        }
+
+        .modal-title {
+            font-size: 22px;
+            color: var(--primary);
+            font-weight: bold;
+            margin-bottom: 18px;
+        }
+
+        @media (max-width: 480px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .day-select {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <div class="header">
+            <h1>💪 جيم تراكر</h1>
+            <div>
+                <div class="time" id="dateTime"></div>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- Home Screen -->
+            <div class="screen active" id="homeScreen">
+                <div class="card">
+                    <h2 id="dayTitle">تمرين اليوم</h2>
+                    <div class="info-grid">
+                        <div class="info-box">
+                            <div class="info-label">التمارين</div>
+                            <div class="info-value" id="exCount">0</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">المدة</div>
+                            <div class="info-value">45-60</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">العضلات</div>
+                            <div class="info-value" id="muscleGr">عام</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="startWorkout()">🏋️ ابدأ التمرين</button>
+                </div>
+
+                <h3 style="color: var(--gray); text-align: right; margin-top: 20px; margin-bottom: 10px;">اختر يوماً:</h3>
+                <div class="day-select" id="daySelector"></div>
+            </div>
+
+            <!-- Workout Screen -->
+            <div class="screen" id="workoutScreen">
+                <div class="exercise-card">
+                    <div class="exercise-number" id="exNum">0 من 0</div>
+                    <div class="exercise-name" id="exName">جاري التحميل...</div>
+                    <div class="info-grid">
+                        <div class="info-box">
+                            <div class="info-label">المجموعات</div>
+                            <div class="info-value" id="exSets">-</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">التكرارات</div>
+                            <div class="info-value" id="exReps">-</div>
+                        </div>
+                    </div>
+
+                    <div class="video-box" id="videoBox"></div>
+
+                    <div style="background: var(--bg); padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #333;">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progBar"></div>
+                        </div>
+                        <div class="progress-text">
+                            <span id="completed">0</span> من <span id="total">0</span> مكتمل
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-secondary" onclick="prevEx()">← السابق</button>
+                    <button class="btn btn-danger" onclick="showSkip()">تخطي</button>
+                </div>
+                <button class="btn btn-primary" onclick="completeEx()">✓ أكمل</button>
+                <button class="btn btn-secondary" onclick="endWk()" style="margin-top: 15px;">🏁 إنهاء</button>
+            </div>
+
+            <!-- Completion Screen -->
+            <div class="screen" id="completeScreen">
+                <div class="completion">
+                    <div class="completion-emoji">🎉</div>
+                    <div class="completion-title">مبروك!</div>
+                    <p style="color: var(--gray); margin-bottom: 30px;">انتهيت من جميع التمارين</p>
+                    <button class="btn btn-primary" onclick="goHome()">العودة</button>
+                </div>
+            </div>
+
+            <!-- Stats Screen -->
+            <div class="screen" id="statsScreen">
+                <h2 style="color: var(--primary); text-align: center; margin-bottom: 20px;">📊 الإحصائيات</h2>
+
+                <div class="stat-card">
+                    <div class="stat-value" id="totalWk">0</div>
+                    <div class="stat-label">إجمالي التمارين</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-value" id="totalEx">0</div>
+                    <div class="stat-label">إجمالي التمارين</div>
+                </div>
+
+                <div style="background: var(--bg-2); border: 2px solid #333; border-radius: 12px; padding: 20px; margin-bottom: 20px;">
+                    <h3 style="color: var(--text); margin-bottom: 15px; text-align: right;">عدد التمارين حسب اليوم:</h3>
+                    <div id="dayStats"></div>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <button class="btn btn-danger" onclick="showReset()">🔄 إعادة تعيين</button>
+                </div>
+            </div>
+
+            <!-- History Screen -->
+            <div class="screen" id="historyScreen">
+                <h2 style="color: var(--primary); text-align: center; margin-bottom: 20px;">📋 السجل</h2>
+                <div id="historyList"></div>
+            </div>
+        </div>
+
+        <div class="nav">
+            <button class="nav-btn active" onclick="switchTab('home')">🏠</button>
+            <button class="nav-btn" onclick="switchTab('stats')">📊</button>
+            <button class="nav-btn" onclick="switchTab('history')">📋</button>
+            <button class="nav-btn" onclick="switchTab('settings')">⚙️</button>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="skipModal">
+        <div class="modal-box">
+            <div class="modal-title">تخطي هذا التمرين؟</div>
+            <p style="color: var(--gray); margin-bottom: 20px;">سيتم تجاوزه والانتقال للتالي</p>
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="closeModal('skipModal')">إلغاء</button>
+                <button class="btn btn-primary" onclick="skipEx()">نعم</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="resetModal">
+        <div class="modal-box">
+            <div class="modal-title">حذف جميع البيانات؟</div>
+            <p style="color: var(--gray); margin-bottom: 20px;">هذا الإجراء غير قابل للعودة</p>
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="closeModal('resetModal')">إلغاء</button>
+                <button class="btn btn-danger" onclick="resetAll()">حذف</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === DATA ===
+        const WORKOUTS = {
+            saturday: {
+                name: 'Upper A',
+                nameAr: 'الجزء العلوي A',
+                muscleGroup: 'صدر وظهر',
+                exercises: [
+                    { nameAr: 'ضغط المقاعد', sets: '4', reps: '8-10', video: 'https://youtube.com/shorts/XjrsqShr-Ic' },
+                    { nameAr: 'شد العضلات الخلفية', sets: '4', reps: '10', video: 'https://youtube.com/shorts/bNmvKpJSWKM' },
+                    { nameAr: 'ضغط الدمبل بزاوية', sets: '4', reps: '10', video: 'https://youtube.com/shorts/8fXfwG4ftaQ' },
+                    { nameAr: 'تجديف الكابل', sets: '4', reps: '10', video: 'https://youtube.com/shorts/qD1WZ5pSuvk' },
+                    { nameAr: 'رفع جانبي', sets: '4', reps: '15', video: 'https://youtube.com/shorts/U2gMn8GXr2A' },
+                    { nameAr: 'دفع الحبل', sets: '3', reps: '12', video: 'https://youtube.com/shorts/1FjkhpZsaxc' },
+                    { nameAr: 'عزل الدمبل', sets: '3', reps: '12', video: 'https://youtube.com/shorts/oLyP6sORFOc' },
+                    { nameAr: 'ثني المعصم', sets: '3', reps: '15', video: 'https://youtube.com/shorts/IG8dV1Ii1nY' },
+                    { nameAr: 'ثني معكوس', sets: '3', reps: '15', video: 'https://youtube.com/shorts/cXIl04s0QJQ' },
+                    { nameAr: 'المشي 20 دقيقة', sets: '-', reps: 'انتهى', video: '' }
+                ]
+            },
+            sunday: {
+                name: 'Lower Body',
+                nameAr: 'الجزء السفلي',
+                muscleGroup: 'رجل',
+                exercises: [
+                    { nameAr: 'ضغط الرجل', sets: '4', reps: '12', video: 'https://youtube.com/shorts/EotSw18oR9w' },
+                    { nameAr: 'رفع الأرض', sets: '3', reps: '10', video: 'https://youtube.com/shorts/Rg27bvMeTKA' },
+                    { nameAr: 'ثني الرجل', sets: '3', reps: '15', video: 'https://youtube.com/shorts/_lgE0gPvbik' },
+                    { nameAr: 'مد الرجل', sets: '3', reps: '15', video: 'https://youtube.com/shorts/uM86QE59Tgc' },
+                    { nameAr: 'رفع ربلة الساق', sets: '4', reps: '15', video: 'https://youtube.com/shorts/sNqa1ad2qIQ' },
+                    { nameAr: 'البلانك', sets: '3', reps: 'دورات', video: 'https://youtube.com/shorts/xe2MXatLTUw' },
+                    { nameAr: 'المشي 20 دقيقة', sets: '-', reps: 'انتهى', video: '' }
+                ]
+            },
+            monday: {
+                name: 'Fat Burn',
+                nameAr: 'حرق الدهون',
+                muscleGroup: 'كل الجسم',
+                exercises: [
+                    { nameAr: 'الضغط (الجولة 1)', sets: '5', reps: '15', video: 'https://youtube.com/shorts/7W4JEfEKuC4' },
+                    { nameAr: 'القرفصاء', sets: '5', reps: '20', video: 'https://youtube.com/shorts/aFYwHyS3mrw' },
+                    { nameAr: 'الاندفاعات', sets: '5', reps: '20', video: 'https://youtube.com/shorts/2ea3_b9rFdM' },
+                    { nameAr: 'تسلق الجبال', sets: '5', reps: '30ث', video: 'https://youtube.com/shorts/7W4JEfEKuC4' },
+                    { nameAr: 'البلانك', sets: '5', reps: '30ث', video: 'https://youtube.com/shorts/xe2MXatLTUw' },
+                    { nameAr: 'المشي 30 دقيقة', sets: '-', reps: 'انتهى', video: '' }
+                ]
+            },
+            wednesday: {
+                name: 'Upper B',
+                nameAr: 'الجزء العلوي B',
+                muscleGroup: 'صدر وظهر',
+                exercises: [
+                    { nameAr: 'ضغط بزاوية', sets: '4', reps: '8', video: 'https://youtube.com/shorts/8fXfwG4ftaQ' },
+                    { nameAr: 'ضغط الجهاز', sets: '3', reps: '12', video: 'https://youtube.com/shorts/Qu7-ceCvq7w' },
+                    { nameAr: 'شد بقبضة عريضة', sets: '4', reps: '10', video: 'https://youtube.com/shorts/bNmvKpJSWKM' },
+                    { nameAr: 'التجديف', sets: '4', reps: '10', video: 'https://youtube.com/shorts/wj0zJXh1Iug' },
+                    { nameAr: 'ضغط الكتفين', sets: '4', reps: '10', video: 'https://youtube.com/shorts/6v4nrRVySj0' },
+                    { nameAr: 'رفع جانبي', sets: '4', reps: '15', video: 'https://youtube.com/shorts/U2gMn8GXr2A' },
+                    { nameAr: 'عزل مطرقة', sets: '3', reps: '12', video: 'https://youtube.com/shorts/IEuVnX7nZN8' },
+                    { nameAr: 'مد العضلة', sets: '3', reps: '12', video: 'https://youtube.com/shorts/b_r_LW4HEcM' },
+                    { nameAr: 'عزل معكوس', sets: '3', reps: '12', video: 'https://youtube.com/shorts/1Nvg_vHUJPY' },
+                    { nameAr: 'ثني المعصم', sets: '3', reps: '15', video: 'https://youtube.com/shorts/IG8dV1Ii1nY' },
+                    { nameAr: 'ثني معكوس', sets: '3', reps: '15', video: 'https://youtube.com/shorts/cXIl04s0QJQ' },
+                    { nameAr: 'المشي 20 دقيقة', sets: '-', reps: 'انتهى', video: '' }
+                ]
+            },
+            thursday: {
+                name: 'Full Body',
+                nameAr: 'الجسم كامل',
+                muscleGroup: 'كل الجسم',
+                exercises: [
+                    { nameAr: 'ضغط الرجل', sets: '3', reps: '15', video: 'https://youtube.com/shorts/EotSw18oR9w' },
+                    { nameAr: 'ضغط الصدر', sets: '3', reps: '15', video: 'https://youtube.com/shorts/Qu7-ceCvq7w' },
+                    { nameAr: 'الشد الخلفي', sets: '3', reps: '15', video: 'https://youtube.com/shorts/bNmvKpJSWKM' },
+                    { nameAr: 'ضغط الكتفين', sets: '3', reps: '15', video: 'https://youtube.com/shorts/6v4nrRVySj0' },
+                    { nameAr: 'تمرين البطن', sets: '3', reps: '20', video: 'https://youtube.com/shorts/K2m0jj6RfYg' },
+                    { nameAr: 'البلانك', sets: '3', reps: 'دورات', video: 'https://youtube.com/shorts/xe2MXatLTUw' },
+                    { nameAr: 'المشي 30 دقيقة', sets: '-', reps: 'انتهى', video: '' }
+                ]
+            }
+        };
+
+        // === STATE ===
+        let currentDay = 'sunday';
+        let currentEx = 0;
+        let completed = [];
+        let stats = {
+            totalWk: 0,
+            totalEx: 0,
+            dayCount: { saturday: 0, sunday: 0, monday: 0, wednesday: 0, thursday: 0 },
+            history: []
+        };
+
+        // === INIT ===
+        function init() {
+            loadStats();
+            updateTime();
+            setInterval(updateTime, 1000);
+            updateDisplay();
+            createDayButtons();
+        }
+
+        function updateTime() {
+            const d = new Date();
+            const time = d.toLocaleTimeString('ar-JO', { hour: '2-digit', minute: '2-digit' });
+            const date = d.toLocaleDateString('ar-JO', { weekday: 'short', month: 'short', day: 'numeric' });
+            document.getElementById('dateTime').textContent = `${date} - ${time}`;
+        }
+
+        function updateDisplay() {
+            const w = WORKOUTS[currentDay];
+            document.getElementById('dayTitle').textContent = w.nameAr;
+            document.getElementById('exCount').textContent = w.exercises.length;
+            document.getElementById('muscleGr').textContent = w.muscleGroup;
+        }
+
+        function createDayButtons() {
+            const days = ['saturday', 'sunday', 'monday', 'wednesday', 'thursday'];
+            const namesAr = ['السبت', 'الأحد', 'الاثنين', 'الأربعاء', 'الخميس'];
+            const sel = document.getElementById('daySelector');
+            
+            days.forEach((d, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'day-btn' + (d === currentDay ? ' active' : '');
+                btn.textContent = namesAr[i];
+                btn.onclick = () => selectDay(d);
+                sel.appendChild(btn);
+            });
+        }
+
+        function selectDay(d) {
+            currentDay = d;
+            updateDisplay();
+            document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // === WORKOUT ===
+        function startWorkout() {
+            const saved = localStorage.getItem(`workout-${currentDay}`);
+            if (saved) {
+                const data = JSON.parse(saved);
+                currentEx = data.ex || 0;
+                completed = data.completed || [];
+            } else {
+                currentEx = 0;
+                completed = [];
+            }
+            showEx();
+            switchTab('workout');
+        }
+
+        function showEx() {
+            const w = WORKOUTS[currentDay];
+            const ex = w.exercises[currentEx];
+            
+            document.getElementById('exNum').textContent = `${currentEx + 1} من ${w.exercises.length}`;
+            document.getElementById('exName').textContent = ex.nameAr;
+            document.getElementById('exSets').textContent = ex.sets;
+            document.getElementById('exReps').textContent = ex.reps;
+            
+            const videoBox = document.getElementById('videoBox');
+            if (ex.video) {
+                const id = ex.video.match(/shorts\/([a-z0-9_-]+)/i)?.[1];
+                if (id) {
+                    videoBox.innerHTML = `<iframe src="https://www.youtube.com/embed/${id}?rel=0" allowfullscreen></iframe>`;
+                }
+            } else {
+                videoBox.innerHTML = '';
+            }
+            
+            updateProgress();
+            saveWk();
+        }
+
+        function updateProgress() {
+            const w = WORKOUTS[currentDay];
+            const pct = (completed.length / w.exercises.length) * 100;
+            document.getElementById('progBar').style.width = pct + '%';
+            document.getElementById('completed').textContent = completed.length;
+            document.getElementById('total').textContent = w.exercises.length;
+        }
+
+        function completeEx() {
+            const w = WORKOUTS[currentDay];
+            if (!completed.includes(currentEx)) {
+                completed.push(currentEx);
+            }
+            
+            if (currentEx < w.exercises.length - 1) {
+                currentEx++;
+                showEx();
+            } else {
+                finishWk();
+            }
+        }
+
+        function skipEx() {
+            completeEx();
+            closeModal('skipModal');
+        }
+
+        function prevEx() {
+            if (currentEx > 0) {
+                currentEx--;
+                showEx();
+            }
+        }
+
+        function endWk() {
+            if (confirm('هل تريد إنهاء التمرين؟')) {
+                switchTab('home');
+                saveWk();
+            }
+        }
+
+        function finishWk() {
+            stats.totalWk++;
+            stats.totalEx += completed.length;
+            stats.dayCount[currentDay]++;
+            stats.history.push({
+                date: new Date().toLocaleDateString('ar-JO'),
+                day: currentDay,
+                exercises: completed.length
+            });
+            
+            saveStats();
+            switchTab('complete');
+            setTimeout(() => {
+                document.getElementById('completeScreen').classList.add('active');
+            }, 100);
+        }
+
+        function goHome() {
+            switchTab('home');
+            currentEx = 0;
+            completed = [];
+        }
+
+        // === UI ===
+        function switchTab(t) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            
+            if (t === 'home') {
+                document.getElementById('homeScreen').classList.add('active');
+                document.querySelectorAll('.nav-btn')[0].classList.add('active');
+            } else if (t === 'stats') {
+                document.getElementById('statsScreen').classList.add('active');
+                document.querySelectorAll('.nav-btn')[1].classList.add('active');
+                showStats();
+            } else if (t === 'history') {
+                document.getElementById('historyScreen').classList.add('active');
+                document.querySelectorAll('.nav-btn')[2].classList.add('active');
+                showHistory();
+            } else if (t === 'settings') {
+                alert('⚙️ الإصدار 1.0\n\n✅ تطبيق جيم تراكر\n✅ عربي 100%\n✅ بدون إنترنت');
+            } else if (t === 'complete') {
+                document.getElementById('completeScreen').classList.add('active');
+            } else if (t === 'workout') {
+                document.getElementById('workoutScreen').classList.add('active');
+            }
+        }
+
+        function showStats() {
+            document.getElementById('totalWk').textContent = stats.totalWk;
+            document.getElementById('totalEx').textContent = stats.totalEx;
+            
+            const dayStats = document.getElementById('dayStats');
+            dayStats.innerHTML = '';
+            const namesAr = { saturday: 'السبت', sunday: 'الأحد', monday: 'الاثنين', wednesday: 'الأربعاء', thursday: 'الخميس' };
+            
+            Object.keys(namesAr).forEach(d => {
+                const row = document.createElement('div');
+                row.className = 'day-row';
+                row.innerHTML = `
+                    <div class="day-count">${stats.dayCount[d]}</div>
+                    <div>${namesAr[d]}</div>
+                `;
+                dayStats.appendChild(row);
+            });
+        }
+
+        function showHistory() {
+            const list = document.getElementById('historyList');
+            list.innerHTML = '';
+            
+            if (stats.history.length === 0) {
+                list.innerHTML = '<p style="text-align: center; color: var(--gray);">لا توجد تمارين سابقة</p>';
+                return;
+            }
+            
+            stats.history.slice().reverse().forEach(h => {
+                const item = document.createElement('div');
+                item.className = 'history-item';
+                const dayName = { saturday: 'السبت', sunday: 'الأحد', monday: 'الاثنين', wednesday: 'الأربعاء', thursday: 'الخميس' }[h.day];
+                item.innerHTML = `
+                    <span style="color: #2ecc71;">✓</span>
+                    <div style="text-align: right;">
+                        <div style="font-weight: bold;">${h.date}</div>
+                        <div style="font-size: 12px; color: var(--gray);">${dayName} - ${h.exercises} تمارين</div>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        // === MODALS ===
+        function showSkip() {
+            document.getElementById('skipModal').classList.add('active');
+        }
+
+        function showReset() {
+            document.getElementById('resetModal').classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        function resetAll() {
+            if (confirm('هل أنت متأكد؟ سيتم حذف كل شيء!')) {
+                localStorage.clear();
+                stats = { totalWk: 0, totalEx: 0, dayCount: { saturday: 0, sunday: 0, monday: 0, wednesday: 0, thursday: 0 }, history: [] };
+                closeModal('resetModal');
+                alert('تم حذف كل شيء');
+                location.reload();
+            }
+        }
+
+        // === STORAGE ===
+        function saveWk() {
+            localStorage.setItem(`workout-${currentDay}`, JSON.stringify({
+                ex: currentEx,
+                completed: completed
+            }));
+        }
+
+        function saveStats() {
+            localStorage.setItem('stats', JSON.stringify(stats));
+        }
+
+        function loadStats() {
+            const saved = localStorage.getItem('stats');
+            if (saved) {
+                stats = JSON.parse(saved);
+            }
+        }
+
+        // === START ===
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
